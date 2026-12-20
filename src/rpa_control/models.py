@@ -386,7 +386,8 @@ class ABModel:
 
 
 # ── ABC model + two-clone competition (clonal selection) ─────────────────────
-def abc_clonal_rhs(t, y, b1_val, r_s, r_r, carrying_capacity, cr_sensitivity=0.0, c2=_c2):
+def abc_clonal_rhs(t, y, b1_val, r_s, r_r, carrying_capacity, cr_sensitivity=0.0, c2=_c2,
+                   b2=b2):
     """ABC homeostatic pair (A, B) driving therapy-induced decay of a
     drug-sensitive clone Cs, which competes logistically for one carrying
     capacity against a resistant clone Cr.
@@ -394,8 +395,8 @@ def abc_clonal_rhs(t, y, b1_val, r_s, r_r, carrying_capacity, cr_sensitivity=0.0
     cr_sensitivity in [0, 1] sets how much of Cs's kill rate still applies to
     Cr: 0 = fully resistant/immune (Cr never killed), values in (0,1) =
     partial resistance (Cr is still killed, just less efficiently than Cs).
-    c2 sets the overall kill strength (shrinkage rate); defaults to the
-    module-level base value."""
+    c2 sets the overall kill strength (shrinkage rate) and b2 the decay rate
+    of B; both default to the module-level base values."""
     A, _B, Cs, Cr = y
     dA = a1 * (mu - _B)
     dB = b1_val * A - b2 * _B
@@ -425,18 +426,20 @@ class ABCClonalModel:
     name       = 'ABC+clonal'
     state_vars = ['A', 'B', 'Cs', 'Cr']
 
-    def __init__(self, r_s=0.5, r_r=0.2, carrying_capacity=1000.0, cr_sensitivity=0.0, c2=_c2):
+    def __init__(self, r_s=0.5, r_r=0.2, carrying_capacity=1000.0, cr_sensitivity=0.0, c2=_c2,
+                 b2=b2):
         self.r_s = r_s
         self.r_r = r_r
         self.carrying_capacity = carrying_capacity
         self.cr_sensitivity = cr_sensitivity
         self.c2 = c2
+        self.b2 = b2
 
     def get_f(self, overrides=None):
         b1_val = overrides.get('b1', b1) if overrides else b1
         return lambda t, y: abc_clonal_rhs(t, y, b1_val, self.r_s, self.r_r,
                                            self.carrying_capacity, self.cr_sensitivity,
-                                           self.c2)
+                                           self.c2, self.b2)
 
 
 model_abc_clonal = ABCClonalModel()

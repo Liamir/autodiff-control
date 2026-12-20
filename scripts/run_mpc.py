@@ -193,6 +193,7 @@ def run_mpc(
 
     n_controls = mpc_defaults.get('n_controls', 1)
     integration_substeps = mpc_defaults.get('integration_substeps', 1)
+    integration_method = mpc_defaults.get('integration_method', 'rk4')
 
     # Print environment description
     if 'description' in env_config:
@@ -292,6 +293,7 @@ def run_mpc(
         solver=solver,
         warm_start=warm_start,
         integration_substeps=integration_substeps,
+        integration_method=integration_method,
     )
 
     # Create MPC controller (uses planning ODE for predictions)

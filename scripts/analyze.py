@@ -36,11 +36,11 @@ def load_experiment_data(experiment_dir: str):
     # Check if this is MPC or training data
     method = config.get('method', 'training')
 
-    if method == 'mpc':
-        # Load MPC trajectory
+    if method in ('mpc', 'collocation'):
+        # Load trajectory (same format for both MPC and collocation)
         mpc_path = exp_path / "mpc_trajectory.json"
         if not mpc_path.exists():
-            raise FileNotFoundError(f"MPC trajectory file not found: {mpc_path}")
+            raise FileNotFoundError(f"Trajectory file not found: {mpc_path}")
 
         with open(mpc_path, 'r') as f:
             data = json.load(f)
@@ -110,8 +110,7 @@ def analyze(
     # Check experiment type
     method = config.get('method', 'training')
 
-    if method == 'mpc':
-        # Analyze MPC results
+    if method in ('mpc', 'collocation'):
         analyze_mpc(config, data, exp_path, plot_trajectory=plot_training)
     else:
         # Analyze training results
@@ -460,7 +459,8 @@ def analyze_mpc(config, mpc_data, exp_path, plot_trajectory=True, plot_state_spa
     print(f"  Name: {config.get('experiment_name', 'unknown')}")
     print(f"  Environment: {config.get('environment', 'unknown')}")
     print(f"  Config file: {config.get('config_name', 'unknown')}")
-    print(f"  Method: MPC")
+    method_label = 'Collocation (open-loop)' if config.get('method') == 'collocation' else 'MPC'
+    print(f"  Method: {method_label}")
     print(f"  Initial state: {config.get('initial_state')}")
     print(f"  Reference state: {config.get('reference_state')}")
     print(f"  Time horizon: {config.get('time_horizon')}")
